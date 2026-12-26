@@ -60,7 +60,13 @@ export class RenderManager {
       this.bloomPass = null;
     }
     if (profile === "low") return;
-    this.composer = new EffectComposer(this.renderer);
+    // The composer renders into its own target, which bypasses the renderer's
+    // MSAA; request multisampling on the target so edges stay smooth.
+    const target = new THREE.WebGLRenderTarget(1, 1, {
+      type: THREE.HalfFloatType,
+      samples: profile === "ultra" ? 8 : 4,
+    });
+    this.composer = new EffectComposer(this.renderer, target);
     this.renderPass = new RenderPass(this.scene, this.camera);
     this.composer.addPass(this.renderPass);
     this.bloomPass = new UnrealBloomPass(new THREE.Vector2(1280, 720), profile === "medium" ? 0.25 : 0.4, 0.6, 0.85);
