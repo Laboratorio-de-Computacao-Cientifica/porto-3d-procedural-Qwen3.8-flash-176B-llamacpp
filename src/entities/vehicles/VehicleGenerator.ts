@@ -13,6 +13,7 @@ export interface VehicleView {
   tailLamp?: THREE.Mesh;
   beacon?: THREE.Mesh;
   forks?: THREE.Object3D; // forklift forks / reacher boom
+  wheelRadius: number;
 }
 
 export class VehicleGenerator {
@@ -60,7 +61,7 @@ export class VehicleGenerator {
     tank.position.set(3.6, 1.6, 1.5);
     g.add(tank);
     // Wheels: 3 axles trailer + 2 bogie.
-    const wheel = this.geo.wheel(0.85, 0.55);
+    const wheel = this.geo.wheel(0.85, 0.55, "z");
     for (const x of [5.4, 2.2, -9.8, -7.6, -5.4, -3.2]) {
       for (const sz of [-1.35, 1.35]) {
         const w = new THREE.Mesh(wheel, rubber);
@@ -81,7 +82,7 @@ export class VehicleGenerator {
     beacon.position.set(6.2, 4.4, 0);
     g.add(beacon);
 
-    return { group: g, wheels, headLamp, tailLamp, beacon };
+    return { group: g, wheels, headLamp, tailLamp, beacon, wheelRadius: 0.85 };
   }
 
   buildForklift(): VehicleView {
@@ -124,7 +125,7 @@ export class VehicleGenerator {
     }
     g.add(carriage);
     // Small wheels.
-    const wheel = this.geo.wheel(0.55, 0.4);
+    const wheel = this.geo.wheel(0.55, 0.4, "z");
     for (const x of [1.1, -1.3])
       for (const sz of [-0.95, 0.95]) {
         const w = new THREE.Mesh(wheel, this.mat.rubber());
@@ -135,7 +136,7 @@ export class VehicleGenerator {
     const beacon = new THREE.Mesh(this.geo.sphere(0.14), this.mat.lamp(0xffa020));
     beacon.position.set(-0.9, 4.35, 0);
     g.add(beacon);
-    return { group: g, wheels, beacon, forks: carriage };
+    return { group: g, wheels, beacon, forks: carriage, wheelRadius: 0.55 };
   }
 
   buildReachStacker(): VehicleView {
@@ -178,7 +179,7 @@ export class VehicleGenerator {
     hyd.rotation.x = 0;
     g.add(hyd);
     // Big industrial tires.
-    const wheel = this.geo.wheel(1.35, 0.8);
+    const wheel = this.geo.wheel(1.35, 0.8, "z");
     for (const x of [3.2, -3.6])
       for (const sz of [-1.5, 1.5]) {
         const w = new THREE.Mesh(wheel, this.mat.rubber());
@@ -189,6 +190,6 @@ export class VehicleGenerator {
     const beacon = new THREE.Mesh(this.geo.sphere(0.16), this.mat.lamp(0xffa020));
     beacon.position.set(2.6, 5.2, 0);
     g.add(beacon);
-    return { group: g, wheels, beacon, forks: boom };
+    return { group: g, wheels, beacon, forks: boom, wheelRadius: 1.35 };
   }
 }

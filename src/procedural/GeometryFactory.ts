@@ -16,11 +16,13 @@ export class GeometryFactory {
     );
   }
 
-  wheel(radius: number, width: number): THREE.CylinderGeometry {
-    // Wheel axis along X so it can rotate around its local X after a Z rotation.
-    return this.cached(`wheel:${radius},${width}`, () => {
+  wheel(radius: number, width: number, axis: "x" | "z" = "x"): THREE.CylinderGeometry {
+    // axis "x": axle along X (crane bogies, travel along Z).
+    // axis "z": axle along Z (road vehicles, forward along local +X).
+    return this.cached(`wheel:${radius},${width}:${axis}`, () => {
       const g = new THREE.CylinderGeometry(radius, radius, width, 14);
-      g.rotateZ(Math.PI / 2);
+      if (axis === "x") g.rotateZ(Math.PI / 2);
+      else g.rotateX(Math.PI / 2);
       return g;
     });
   }

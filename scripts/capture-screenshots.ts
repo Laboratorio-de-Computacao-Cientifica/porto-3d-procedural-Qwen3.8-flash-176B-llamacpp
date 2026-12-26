@@ -38,18 +38,26 @@ async function main(): Promise<void> {
   }
 
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 3 });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 });
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(String(e)));
 
   await page.goto(`${BASE}/?debug=1`);
   await page.waitForFunction(() => (window as any).__porto?.ready === true, null, { timeout: 30_000 });
+  // Full-resolution render: uncapped DPR so the canvas backing buffer matches
+  // the 2x device scale factor (2560x1440), instead of the 1x default.
+  await page.evaluate(() => {
+    const p = (window as any).__porto;
+    p.app.renderM.maxPixelRatio = 4;
+    p.setQuality("high");
+    p.app.renderM.resize();
+  });
 
 
   const ev = (js: string) => page.evaluate(js);
 
   const shot = async (name: string): Promise<void> => {
-      await page.screenshot({ path: `${OUT}${name}` });
+      await page.screenshot({ path: `${OUT}${name}`, timeout: 120_000 });
     console.log(`  ✓ ${name}`);
   };
 

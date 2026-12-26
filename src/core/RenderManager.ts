@@ -41,6 +41,7 @@ export class RenderManager {
       light.castShadow = profile !== "low";
     }
     this.buildComposer(profile);
+    this.resize();
     void immediate;
   }
 
@@ -67,10 +68,15 @@ export class RenderManager {
   }
 
   resize(): void {
-    const w = this.renderer.domElement.clientWidth || window.innerWidth;
-    const h = this.renderer.domElement.clientHeight || window.innerHeight;
+    // The canvas is fixed to the viewport, so the window is the source of truth;
+    // clientWidth is still 300x150 (the default canvas size) before first layout.
+    const w = window.innerWidth || this.renderer.domElement.clientWidth;
+    const h = window.innerHeight || this.renderer.domElement.clientHeight;
     this.renderer.setSize(w, h, false);
-    if (this.composer) this.composer.setSize(w, h);
+    if (this.composer) {
+      this.composer.setPixelRatio(this.renderer.getPixelRatio());
+      this.composer.setSize(w, h);
+    }
   }
 
   render(): void {

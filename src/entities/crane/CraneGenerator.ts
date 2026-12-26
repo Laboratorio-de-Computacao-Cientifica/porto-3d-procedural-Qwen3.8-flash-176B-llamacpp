@@ -7,6 +7,8 @@ import * as THREE from "three";
 import { GeometryFactory } from "../../procedural/GeometryFactory.js";
 import { MaterialFactory } from "../../procedural/MaterialFactory.js";
 import { TextureFactory } from "../../procedural/TextureFactory.js";
+import { GearGenerator } from "./GearGenerator.js";
+import type { GearView } from "./GearGenerator.js";
 
 export interface CraneView {
   group: THREE.Group;
@@ -15,6 +17,7 @@ export interface CraneView {
   cables: THREE.LineSegments;
   warningLamps: THREE.Mesh[];
   containerAnchor: THREE.Object3D;
+  gears: GearView;
   info: Record<string, string | number>;
 }
 
@@ -102,6 +105,17 @@ export class CraneGenerator {
       win.position.set(0, boomY + 4, 24 + sz);
       g.add(win);
     }
+    // Epicyclic gear set on the machinery house roof: the sun gear drives the
+    // planets, whose carrier orbits — the visible "orbital" motion.
+    const gears = new GearGenerator(this.geo, this.mat).build({
+      sunTeeth: 18,
+      planetTeeth: 12,
+      planetCount: 3,
+    });
+    gears.group.position.set(0, boomY + 6.6, 24);
+    gears.group.rotation.x = -Math.PI / 2;
+    g.add(gears.group);
+
     // Counterweight on the land backreach.
     const cw = new THREE.Mesh(this.geo.box(10, 5, 4), dark);
     cw.position.set(0, boomY - 1, 34);
@@ -205,6 +219,7 @@ export class CraneGenerator {
       cables,
       warningLamps,
       containerAnchor,
+      gears,
       info: { name: "GUINDASTE PORTUÁRIO STS-01", type: "Ship-to-Shore", height: `${height} m` },
     };
   }

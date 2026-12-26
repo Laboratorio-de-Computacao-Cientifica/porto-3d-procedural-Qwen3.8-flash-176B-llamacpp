@@ -39,8 +39,8 @@ export class ControlPanel {
       <label class="sel">Quality
         <select id="quality">
           <option value="low">Low</option>
-          <option value="medium" selected>Medium</option>
-          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="high" selected>High</option>
           <option value="ultra">Ultra</option>
         </select>
       </label>

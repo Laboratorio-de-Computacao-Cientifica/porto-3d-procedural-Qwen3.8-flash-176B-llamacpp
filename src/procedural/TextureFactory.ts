@@ -18,7 +18,7 @@ function finish(key: string, canvas: HTMLCanvasElement, repeat: number): THREE.T
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(repeat, repeat);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
+  tex.anisotropy = 16;
   cache.set(key, tex);
   return tex;
 }
@@ -29,34 +29,35 @@ export class TextureFactory {
   concrete(): THREE.Texture {
     const key = "concrete";
     if (cache.has(key)) return cache.get(key)!;
-    const { canvas, ctx } = makeCanvas(512);
+    const S = 1024;
+    const { canvas, ctx } = makeCanvas(S);
     ctx.fillStyle = "#8d8b86";
-    ctx.fillRect(0, 0, 512, 512);
-    // tonal noise
-    for (let i = 0; i < 9000; i++) {
-      const x = this.rng.range(0, 512);
-      const y = this.rng.range(0, 512);
-      const v = 128 + Math.floor(this.rng.range(-22, 22));
-      ctx.fillStyle = `rgba(${v},${v - 3},${v - 8},0.35)`;
-      ctx.fillRect(x, y, 2, 2);
+    ctx.fillRect(0, 0, S, S);
+    // tonal noise — 1 px grain at 1024 keeps the surface smooth when magnified
+    for (let i = 0; i < 60000; i++) {
+      const x = this.rng.range(0, S);
+      const y = this.rng.range(0, S);
+      const v = 128 + Math.floor(this.rng.range(-16, 16));
+      ctx.fillStyle = `rgba(${v},${v - 3},${v - 8},0.22)`;
+      ctx.fillRect(x, y, 1, 1);
     }
     // expansion joints
     ctx.strokeStyle = "rgba(60,58,54,0.55)";
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 3;
     for (let g = 0; g < 4; g++) {
-      const p = g * 128 + 64;
+      const p = g * (S / 4) + S / 8;
       ctx.beginPath();
       ctx.moveTo(p, 0);
-      ctx.lineTo(p, 512);
+      ctx.lineTo(p, S);
       ctx.moveTo(0, p);
-      ctx.lineTo(512, p);
+      ctx.lineTo(S, p);
       ctx.stroke();
     }
     // tire grime bands
     for (let s = 0; s < 6; s++) {
-      const y = this.rng.range(0, 512);
+      const y = this.rng.range(0, S);
       ctx.fillStyle = "rgba(50,48,45,0.10)";
-      ctx.fillRect(0, y, 512, this.rng.range(8, 26));
+      ctx.fillRect(0, y, S, this.rng.range(16, 52));
     }
     return finish(key, canvas, 8);
   }
@@ -64,13 +65,14 @@ export class TextureFactory {
   asphalt(): THREE.Texture {
     const key = "asphalt";
     if (cache.has(key)) return cache.get(key)!;
-    const { canvas, ctx } = makeCanvas(256);
+    const S = 512;
+    const { canvas, ctx } = makeCanvas(S);
     ctx.fillStyle = "#3b3d40";
-    ctx.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 6000; i++) {
-      const v = 58 + Math.floor(this.rng.range(-14, 14));
-      ctx.fillStyle = `rgba(${v},${v},${v + 2},0.4)`;
-      ctx.fillRect(this.rng.range(0, 256), this.rng.range(0, 256), 1.5, 1.5);
+    ctx.fillRect(0, 0, S, S);
+    for (let i = 0; i < 40000; i++) {
+      const v = 58 + Math.floor(this.rng.range(-11, 11));
+      ctx.fillStyle = `rgba(${v},${v},${v + 2},0.3)`;
+      ctx.fillRect(this.rng.range(0, S), this.rng.range(0, S), 1, 1);
     }
     return finish(key, canvas, 14);
   }
@@ -97,20 +99,20 @@ export class TextureFactory {
     // Fictitious markings + wear baked on the door side of containers.
     const key = "containerPlate";
     if (cache.has(key)) return cache.get(key)!;
-    const { canvas, ctx } = makeCanvas(256);
-    ctx.fillStyle = "rgba(0,0,0,0)";
-    ctx.clearRect(0, 0, 256, 256);
+    const S = 512;
+    const { canvas, ctx } = makeCanvas(S);
+    ctx.clearRect(0, 0, S, S);
     ctx.fillStyle = "rgba(235,235,230,0.9)";
-    ctx.font = "bold 30px 'Arial'";
-    ctx.fillText("PRTU", 18, 46);
-    ctx.fillText(`00${this.rng.int(10, 99)}-2`, 18, 84);
-    ctx.font = "18px 'Arial'";
-    ctx.fillText("MAX LOAD 30T", 18, 232);
+    ctx.font = "bold 60px 'Arial'";
+    ctx.fillText("PRTU", 36, 92);
+    ctx.fillText(`00${this.rng.int(10, 99)}-2`, 36, 168);
+    ctx.font = "36px 'Arial'";
+    ctx.fillText("MAX LOAD 30T", 36, 464);
     // rust streaks
     for (let r = 0; r < 40; r++) {
-      const x = this.rng.range(0, 256);
+      const x = this.rng.range(0, S);
       ctx.fillStyle = "rgba(120,60,40,0.18)";
-      ctx.fillRect(x, this.rng.range(0, 256), this.rng.range(1, 4), this.rng.range(8, 40));
+      ctx.fillRect(x, this.rng.range(0, S), this.rng.range(2, 8), this.rng.range(16, 80));
     }
     return finish(key, canvas, 1);
   }

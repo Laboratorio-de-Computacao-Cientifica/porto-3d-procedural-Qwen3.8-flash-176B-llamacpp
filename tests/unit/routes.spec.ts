@@ -70,3 +70,19 @@ describe("VehicleController", () => {
     expect(follower.distance).toBeCloseTo(leader.distance - 12);
   });
 });
+
+describe("VehicleController heading", () => {
+  it("points a +X-forward model along the route tangent", () => {
+    const route = new Route(LOOP);
+    const v = new VehicleController(route, 10);
+    for (let d = 0; d < route.length; d += 7.5) {
+      v.distance = d;
+      const { heading } = v.pose();
+      const t = route.sample(d).tangent;
+      // rotation.y = θ maps local +X to (cos θ, 0, -sin θ).
+      const fx = Math.cos(heading);
+      const fz = -Math.sin(heading);
+      expect(fx * t.x + fz * t.z).toBeCloseTo(1, 5);
+    }
+  });
+});

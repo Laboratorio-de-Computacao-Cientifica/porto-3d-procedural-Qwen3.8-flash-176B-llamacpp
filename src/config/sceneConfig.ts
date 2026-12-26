@@ -4,7 +4,7 @@ import type { QualityProfile } from "../types/sceneTypes.js";
 export const sceneConfig = {
   seed: 2026,
 
-  quality: "medium" as QualityProfile,
+  quality: "high" as QualityProfile,
 
   simulation: {
     autoStart: true,
@@ -49,7 +49,7 @@ export const sceneConfig = {
   rendering: {
     shadows: true,
     bloom: true,
-    maxPixelRatio: 1.5,
+    maxPixelRatio: 2,
   },
 
   crane: {

@@ -37,7 +37,9 @@ export class VehicleController {
 
   pose(): { pos: Vec3; heading: number } {
     const s = this.route.sample(this.distance);
-    return { pos: s.pos, heading: Math.atan2(s.tangent.x, s.tangent.z) };
+    // Models are built with forward along local +X; rotation.y = θ maps +X to
+    // (cos θ, 0, -sin θ), so aligning with the tangent needs atan2(-tz, tx).
+    return { pos: s.pos, heading: Math.atan2(-s.tangent.z, s.tangent.x) };
   }
 }
 

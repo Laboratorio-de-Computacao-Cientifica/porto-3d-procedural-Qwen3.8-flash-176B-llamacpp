@@ -85,6 +85,7 @@ export class Application {
   carriedMesh: THREE.Mesh | null = null;
   dropTarget: { kind: "transfer"; col: number; level: number } | { kind: "ship"; row: number; col: number; level: number } | null = null;
   containersMoved = 0;
+  gearAngle = 0;
   ready = false;
   private didactic: THREE.Group | null = null;
 
@@ -103,6 +104,7 @@ export class Application {
 
     this.cameraM = new CameraManager(width, height, canvas);
     this.renderM = new RenderManager(canvas, this.sceneM.scene, this.cameraM.activeCamera(), sceneConfig.rendering.maxPixelRatio);
+    this.renderM.applyProfile(sceneConfig.quality);
     this.lighting = new LightingSystem(this.sceneM.scene, this.matF);
     this.sky = new SkySystem();
     this.sceneM.scene.add(this.sky.mesh);
@@ -422,13 +424,27 @@ export class Application {
       }
     }
 
+    // Epicyclic gear set: the sun gear is driven by the hoist, and the planets
+    // orbit the sun because their carrier angle follows the Willis equation.
+    {
+      const gv = this.craneView.gears;
+      this.gearAngle += sdt * 1.6;
+      gv.sun.rotation.z = this.gearAngle;
+      gv.carrier.rotation.z = gv.gear.carrierAngle(this.gearAngle);
+      for (let i = 0; i < gv.planets.length; i++) {
+        gv.planets[i]!.rotation.z = gv.gear.planetSpin(this.gearAngle);
+      }
+    }
+
     // Vehicles.
     for (const v of this.vehicles) {
       v.controller.update(sdt, 1, []);
       const p = v.controller.pose();
       v.view.group.position.set(p.pos.x, 2, p.pos.z);
       v.view.group.rotation.y = p.heading;
-      for (const w of v.view.wheels) w.rotation.x = v.controller.distance * 1.2;
+      // Wheels have their axle along local Z; rolling forward (+X) is -Z rotation.
+      const spin = -v.controller.distance / v.view.wheelRadius;
+      for (const w of v.view.wheels) w.rotation.z = spin;
     }
 
     // Tugboat.
